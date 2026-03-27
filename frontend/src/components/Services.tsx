@@ -1,57 +1,51 @@
+import { useEffect, useState } from 'react'
 import { Brain, Shield, Code2, Wifi, ArrowRight } from 'lucide-react'
 
-const services = [
-  {
-    icon: <Brain size={28} />,
-    tag: 'PRIMARY',
-    title: 'AI Solutions',
-    description: 'WhatsApp AI bots, automation systems, and intelligent assistants that transform how your business operates.',
-    features: ['WhatsApp AI Bots', 'Process Automation', 'AI Assistants', 'Data Intelligence'],
-    color: '#15803D',
-    bg: '#f0fdf4',
-    border: '#86efac',
-    primary: true
-  },
-  {
-    icon: <Shield size={28} />,
-    tag: 'SECURITY',
-    title: 'Cybersecurity',
-    description: 'Enterprise-grade protection through penetration testing, network audits, and real-time threat detection.',
-    features: ['Penetration Testing', 'Network Audits', 'Threat Detection', 'Security Training'],
-    color: '#dc2626',
-    bg: '#fef2f2',
-    border: '#fca5a5',
-    primary: false
-  },
-  {
-    icon: <Code2 size={28} />,
-    tag: 'DEVELOPMENT',
-    title: 'Web Development',
-    description: 'Custom systems, dashboards, and web applications built for performance and scale.',
-    features: ['Custom Systems', 'Dashboards', 'API Integrations', 'Mobile Apps'],
-    color: '#0284c7',
-    bg: '#eff6ff',
-    border: '#93c5fd',
-    primary: false
-  },
-  {
-    icon: <Wifi size={28} />,
-    tag: 'SUPPORT',
-    title: 'IT Support',
-    description: 'Reliable infrastructure management, maintenance, and 24/7 system monitoring for your business.',
-    features: ['Infrastructure', 'Maintenance', '24/7 Monitoring', 'Incident Response'],
-    color: '#7c3aed',
-    bg: '#f5f3ff',
-    border: '#c4b5fd',
-    primary: false
-  }
-]
+const iconMap: Record<string, JSX.Element> = {
+  'AI': <Brain size={28} />,
+  'Security': <Shield size={28} />,
+  'Development': <Code2 size={28} />,
+  'Support': <Wifi size={28} />,
+}
+
+const colorMap: Record<string, string> = {
+  'AI': '#15803D',
+  'Security': '#dc2626',
+  'Development': '#0284c7',
+  'Support': '#7c3aed',
+}
+
+const bgMap: Record<string, string> = {
+  'AI': '#f0fdf4',
+  'Security': '#fef2f2',
+  'Development': '#eff6ff',
+  'Support': '#f5f3ff',
+}
+
+interface Service {
+  id: number
+  title: string
+  slug: string
+  description: string
+  category: string
+  is_featured: boolean
+  starting_price: number
+}
 
 export default function Services() {
+  const [services, setServices] = useState<Service[]>([])
+
+  useEffect(() => {
+    fetch('http://localhost:8000/services/')
+      .then(r => r.json())
+      .then(setServices)
+      .catch(() => console.error('Failed to load services'))
+  }, [])
+
   return (
     <section id="services" style={{
       padding: '6rem 2rem',
-      background: 'white'
+      background: 'white',
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
@@ -60,141 +54,147 @@ export default function Services() {
           <div style={{
             display: 'inline-block',
             background: '#dcfce7', color: '#15803D',
-            borderRadius: '999px', padding: '6px 16px',
-            fontSize: '12px', fontWeight: 700,
-            letterSpacing: '0.1em', marginBottom: '1rem'
-          }}>
-            WHAT WE DO
-          </div>
+            borderRadius: '999px', padding: '6px 18px',
+            fontSize: '13px', fontWeight: 600,
+            marginBottom: '1rem'
+          }}>What We Do</div>
           <h2 style={{
             fontFamily: 'Playfair Display, serif',
             fontSize: 'clamp(2rem, 4vw, 3rem)',
             fontWeight: 800, color: '#111827',
             marginBottom: '1rem'
           }}>
-            One company. Four capabilities.
+            Enterprise-grade solutions.<br />Built for Africa.
           </h2>
           <p style={{
             color: '#6B7280', fontSize: '1.1rem',
-            maxWidth: '500px', margin: '0 auto', lineHeight: 1.7
+            maxWidth: '550px', margin: '0 auto', lineHeight: 1.7
           }}>
-            AI-first by design. Every service we offer is enhanced 
-            by intelligent automation.
+            Every service is delivered with precision, accountability 
+            and a deep understanding of the African business landscape.
           </p>
         </div>
 
-        {/* Services Grid */}
+        {/* Featured — AI Solutions */}
+        {services.filter(s => s.is_featured && s.category === 'AI').map(s => (
+          <div key={s.id} style={{
+            background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)',
+            border: '2px solid #86efac',
+            borderRadius: '20px', padding: '3rem',
+            marginBottom: '2rem',
+            display: 'grid',
+            gridTemplateColumns: '1fr auto',
+            gap: '2rem', alignItems: 'center'
+          }}>
+            <div>
+              <div style={{
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                background: '#15803D', color: 'white',
+                borderRadius: '8px', padding: '6px 14px',
+                fontSize: '12px', fontWeight: 700,
+                marginBottom: '1rem', letterSpacing: '0.05em'
+              }}>
+                ⭐ PRIMARY SERVICE
+              </div>
+              <div style={{ color: '#15803D', marginBottom: '0.5rem' }}>
+                <Brain size={36} />
+              </div>
+              <h3 style={{
+                fontFamily: 'Playfair Display, serif',
+                fontSize: '2rem', fontWeight: 700,
+                color: '#111827', marginBottom: '1rem'
+              }}>{s.title}</h3>
+              <p style={{
+                color: '#4B5563', fontSize: '1rem',
+                lineHeight: 1.7, maxWidth: '600px',
+                marginBottom: '1.5rem'
+              }}>{s.description}</p>
+              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                {['WhatsApp AI Bots', 'Automation Systems', 'AI Assistants', 'Predictive Analytics'].map(f => (
+                  <span key={f} style={{
+                    background: 'white', border: '1px solid #86efac',
+                    borderRadius: '8px', padding: '6px 14px',
+                    fontSize: '13px', fontWeight: 500, color: '#15803D'
+                  }}>{f}</span>
+                ))}
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '12px', color: '#6B7280', marginBottom: '4px' }}>Starting from</div>
+              <div style={{
+                fontFamily: 'Playfair Display, serif',
+                fontSize: '2rem', fontWeight: 700, color: '#15803D'
+              }}>KES {s.starting_price.toLocaleString()}</div>
+              <a href="#contact" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                background: '#15803D', color: 'white',
+                padding: '12px 24px', borderRadius: '10px',
+                fontSize: '14px', fontWeight: 600,
+                textDecoration: 'none', marginTop: '1rem'
+              }}>
+                Get Started <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
+        ))}
+
+        {/* Other Services Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: '1.5rem'
         }}>
-          {services.map(s => (
-            <div key={s.title} style={{
-              background: s.primary ? 
-                'linear-gradient(135deg, #15803D, #166534)' : 'white',
-              borderRadius: '20px',
-              padding: '2rem',
-              border: s.primary ? 'none' : `1px solid ${s.border}`,
-              boxShadow: s.primary ?
-                '0 20px 50px rgba(21,128,61,0.35)' :
-                '0 4px 20px rgba(0,0,0,0.06)',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-              cursor: 'pointer',
-              transform: s.primary ? 'scale(1.03)' : 'scale(1)'
+          {services.filter(s => s.category !== 'AI').map(s => (
+            <div key={s.id} style={{
+              background: bgMap[s.category] || '#f9fafb',
+              border: `1px solid ${colorMap[s.category]}22`,
+              borderRadius: '16px', padding: '2rem',
+              transition: 'transform 0.2s, box-shadow 0.2s',
+              cursor: 'pointer'
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.transform = s.primary ? 'scale(1.05)' : 'translateY(-4px)'
-              e.currentTarget.style.boxShadow = s.primary ?
-                '0 30px 60px rgba(21,128,61,0.45)' :
-                '0 12px 40px rgba(0,0,0,0.12)'
+              e.currentTarget.style.transform = 'translateY(-4px)'
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(0,0,0,0.1)'
             }}
             onMouseLeave={e => {
-              e.currentTarget.style.transform = s.primary ? 'scale(1.03)' : 'scale(1)'
-              e.currentTarget.style.boxShadow = s.primary ?
-                '0 20px 50px rgba(21,128,61,0.35)' :
-                '0 4px 20px rgba(0,0,0,0.06)'
+              e.currentTarget.style.transform = 'translateY(0)'
+              e.currentTarget.style.boxShadow = 'none'
             }}>
-
-              {/* Tag */}
-              <div style={{
-                display: 'inline-block',
-                background: s.primary ? 'rgba(255,255,255,0.2)' : s.bg,
-                color: s.primary ? 'white' : s.color,
-                borderRadius: '6px', padding: '3px 10px',
-                fontSize: '10px', fontWeight: 700,
-                letterSpacing: '0.1em', marginBottom: '1.2rem'
-              }}>
-                {s.tag}
+              <div style={{ color: colorMap[s.category], marginBottom: '1rem' }}>
+                {iconMap[s.category]}
               </div>
-
-              {/* Icon */}
-              <div style={{
-                color: s.primary ? 'white' : s.color,
-                marginBottom: '1rem'
-              }}>
-                {s.icon}
-              </div>
-
-              {/* Title */}
               <h3 style={{
                 fontFamily: 'Playfair Display, serif',
                 fontSize: '1.4rem', fontWeight: 700,
-                color: s.primary ? 'white' : '#111827',
-                marginBottom: '0.75rem'
-              }}>
-                {s.title}
-              </h3>
-
-              {/* Description */}
+                color: '#111827', marginBottom: '0.75rem'
+              }}>{s.title}</h3>
               <p style={{
-                color: s.primary ? 'rgba(255,255,255,0.85)' : '#6B7280',
-                fontSize: '14px', lineHeight: 1.7,
-                marginBottom: '1.5rem'
-              }}>
-                {s.description}
-              </p>
-
-              {/* Features */}
-              <ul style={{ listStyle: 'none', marginBottom: '1.5rem' }}>
-                {s.features.map(f => (
-                  <li key={f} style={{
-                    display: 'flex', alignItems: 'center', gap: '8px',
-                    fontSize: '13px', fontWeight: 500,
-                    color: s.primary ? 'rgba(255,255,255,0.9)' : '#374151',
-                    padding: '4px 0'
-                  }}>
-                    <span style={{
-                      width: '6px', height: '6px', borderRadius: '50%',
-                      background: s.primary ? 'rgba(255,255,255,0.6)' : s.color,
-                      flexShrink: 0
-                    }}></span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              {/* CTA */}
+                color: '#4B5563', fontSize: '0.95rem',
+                lineHeight: 1.6, marginBottom: '1.5rem'
+              }}>{s.description}</p>
               <div style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                color: s.primary ? 'white' : s.color,
-                fontSize: '14px', fontWeight: 600,
-                cursor: 'pointer'
+                display: 'flex', justifyContent: 'space-between',
+                alignItems: 'center'
               }}>
-                Learn More <ArrowRight size={14} />
+                <div>
+                  <div style={{ fontSize: '11px', color: '#9CA3AF' }}>From</div>
+                  <div style={{
+                    fontSize: '1.1rem', fontWeight: 700,
+                    color: colorMap[s.category]
+                  }}>KES {s.starting_price.toLocaleString()}</div>
+                </div>
+                <a href="#contact" style={{
+                  display: 'flex', alignItems: 'center', gap: '4px',
+                  color: colorMap[s.category], fontWeight: 600,
+                  fontSize: '13px', textDecoration: 'none'
+                }}>
+                  Inquire <ArrowRight size={14} />
+                </a>
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          section > div > div:last-child {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </section>
   )
 }
