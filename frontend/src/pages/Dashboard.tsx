@@ -1,3 +1,4 @@
+import { API_URL } from '../config'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut, FolderOpen, Users, TrendingUp, Shield, Brain, Code2, Bell, ChevronRight } from 'lucide-react'
