@@ -1,8 +1,9 @@
+import React from 'react'
 import { API_URL } from '../config'
 import { useEffect, useState } from 'react'
 import { Brain, Shield, Code2, Wifi, ArrowRight } from 'lucide-react'
 
-const iconMap: Record<string,JSX.Element> = {
+const iconMap: Record<string, React.ReactElement> = {
   'AI': <Brain size={28} />,
   'Security': <Shield size={28} />,
   'Development': <Code2 size={28} />,

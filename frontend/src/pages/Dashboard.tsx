@@ -118,7 +118,10 @@ export default function Dashboard() {
             <p style={{ color: '#6B7280', fontSize: '14px' }}>TripleO IT Consultancy Platform</p>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <button style={{ background: 'white', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px', cursor: 'pointer' }}>
+            <button
+              title="Notifications"
+              aria-label="Notifications"
+              style={{ background: 'white', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px', cursor: 'pointer' }}>
               <Bell size={18} color="#6B7280" />
             </button>
             <div style={{ background: '#15803D', color: 'white', borderRadius: '10px', padding: '8px 16px', fontSize: '13px', fontWeight: 600 }}>
