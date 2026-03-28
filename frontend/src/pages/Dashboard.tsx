@@ -36,8 +36,8 @@ export default function Dashboard() {
   useEffect(() => {
     const token = localStorage.getItem('token')
     if (!token) { navigate('/signin'); return }
-    fetch('http://localhost:8000/projects/').then(r => r.json()).then(setProjects).catch(() => {})
-    fetch('http://localhost:8000/leads/').then(r => r.json()).then(setLeads).catch(() => {})
+    fetch(`${API_URL}/projects/`).then(r => r.json()).then(setProjects).catch(() => {})
+    fetch(`${API_URL}/leads/`).then(r => r.json()).then(setLeads).catch(() => {})
   }, [navigate])
 
   const handleLogout = () => {

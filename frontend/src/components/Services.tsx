@@ -1,3 +1,4 @@
+import { API_URL } from '../config'
 import { useEffect, useState } from 'react'
 import { Brain, Shield, Code2, Wifi, ArrowRight } from 'lucide-react'
 
@@ -36,7 +37,7 @@ export default function Services() {
   const [services, setServices] = useState<Service[]>([])
 
   useEffect(() => {
-    fetch('http://localhost:8000/services/')
+    fetch(`${API_URL}/services/`)
       .then(r => r.json())
       .then(setServices)
       .catch(() => console.error('Failed to load services'))

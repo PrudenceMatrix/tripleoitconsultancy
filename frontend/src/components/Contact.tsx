@@ -1,3 +1,4 @@
+import { API_URL } from '../config'
 import { useState } from 'react'
 import { Send, CheckCircle } from 'lucide-react'
 
@@ -18,7 +19,7 @@ export default function Contact() {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch('http://localhost:8000/leads/', {
+      const res = await fetch(`${API_URL}/leads/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
