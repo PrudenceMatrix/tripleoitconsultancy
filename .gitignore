@@ -17,3 +17,7 @@ frontend/.env.production
 # System
 .DS_Store
 Thumbs.db
+
+.env
+
+backend/.env
