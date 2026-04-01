@@ -1,312 +1,389 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Shield, Code2, Brain, Wifi } from 'lucide-react'
+import { ArrowRight, Shield, Code2, Brain, Wifi, ChevronDown } from 'lucide-react'
 
-const services = [
-  { icon: <Code2 size={16} />, label: 'Web Development' },
-  { icon: <Brain size={16} />, label: 'AI Solutions' },
-  { icon: <Shield size={16} />, label: 'Cybersecurity' },
-  { icon: <Wifi size={16} />, label: 'IT Support' },
+const counters = [
+  { value: 50, suffix: '+', label: 'Projects Delivered' },
+  { value: 98, suffix: '%', label: 'Client Satisfaction' },
+  { value: 24, suffix: '/7', label: 'System Monitoring' },
+  { value: 3, suffix: '+', label: 'Years Excellence' },
 ]
 
-const stats = [
-  { value: '50+', label: 'Projects Delivered' },
-  { value: '100%', label: 'Client Satisfaction' },
-  { value: '24/7', label: 'System Monitoring' },
-  { value: '3+', label: 'Years Experience' },
-]
+function useCounter(target: number, duration: number = 2000) {
+  const [count, setCount] = useState(0)
+  const [started, setStarted] = useState(false)
+
+  useEffect(() => {
+    if (!started) return
+    let start = 0
+    const step = target / (duration / 16)
+    const timer = setInterval(() => {
+      start += step
+      if (start >= target) {
+        setCount(target)
+        clearInterval(timer)
+      } else {
+        setCount(Math.floor(start))
+      }
+    }, 16)
+    return () => clearInterval(timer)
+  }, [started, target, duration])
+
+  return { count, setStarted }
+}
+
+function Counter({ value, suffix, label }: { value: number; suffix: string; label: string }) {
+  const { count, setStarted } = useCounter(value)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setStarted(true) },
+      { threshold: 0.5 }
+    )
+    if (ref.current) observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [setStarted])
+
+  return (
+    <div ref={ref} style={{ textAlign: 'center' }}>
+      <div style={{
+        fontFamily: 'Playfair Display, serif',
+        fontSize: 'clamp(2rem, 4vw, 3rem)',
+        fontWeight: 800,
+        background: 'linear-gradient(135deg, #86efac, #15803D)',
+        WebkitBackgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
+        lineHeight: 1
+      }}>
+        {count}{suffix}
+      </div>
+      <div style={{ fontSize: '13px', color: '#6b8f6b', fontWeight: 500, marginTop: '6px', letterSpacing: '0.05em' }}>
+        {label}
+      </div>
+    </div>
+  )
+}
 
 export default function Hero() {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+
+  useEffect(() => {
+    const handleMouse = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight })
+    }
+    window.addEventListener('mousemove', handleMouse)
+    return () => window.removeEventListener('mousemove', handleMouse)
+  }, [])
+
   return (
     <section style={{
-      minHeight: '100vh', paddingTop: '72px',
-      display: 'flex', alignItems: 'center',
-      background: 'linear-gradient(135deg, #F0FDF4 0%, #dcfce7 50%, #F0FDF4 100%)',
-      position: 'relative', overflow: 'hidden'
+      minHeight: '100vh',
+      background: '#060d06',
+      position: 'relative',
+      overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
     }}>
-      {/* Background decoration */}
+
+      {/* Animated Grid Background */}
       <div style={{
-        position: 'absolute', top: '-100px', right: '-100px',
+        position: 'absolute', inset: 0,
+        backgroundImage: `
+          linear-gradient(rgba(21,128,61,0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(21,128,61,0.08) 1px, transparent 1px)
+        `,
+        backgroundSize: '60px 60px',
+        animation: 'gridMove 20s linear infinite',
+      }} />
+
+      {/* Radial Glow — Follows Mouse */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: `radial-gradient(ellipse 800px 600px at ${mousePos.x * 100}% ${mousePos.y * 100}%, rgba(21,128,61,0.15) 0%, transparent 70%)`,
+        transition: 'background 0.3s ease',
+        pointerEvents: 'none'
+      }} />
+
+      {/* Top Left Orb */}
+      <div style={{
+        position: 'absolute', top: '-200px', left: '-200px',
         width: '600px', height: '600px', borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(21,128,61,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(21,128,61,0.2) 0%, transparent 70%)',
+        animation: 'float 8s ease-in-out infinite',
         pointerEvents: 'none'
+      }} />
+
+      {/* Bottom Right Orb */}
+      <div style={{
+        position: 'absolute', bottom: '-150px', right: '-150px',
+        width: '500px', height: '500px', borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(21,128,61,0.12) 0%, transparent 70%)',
+        animation: 'float 10s ease-in-out infinite reverse',
+        pointerEvents: 'none'
+      }} />
+
+      {/* Decorative Lines */}
+      <div style={{
+        position: 'absolute', top: '20%', right: '5%',
+        width: '1px', height: '200px',
+        background: 'linear-gradient(180deg, transparent, rgba(21,128,61,0.5), transparent)',
+        animation: 'pulse 3s ease-in-out infinite'
       }} />
       <div style={{
-        position: 'absolute', bottom: '-150px', left: '-150px',
-        width: '500px', height: '500px', borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(21,128,61,0.06) 0%, transparent 70%)',
-        pointerEvents: 'none'
+        position: 'absolute', top: '60%', left: '3%',
+        width: '1px', height: '150px',
+        background: 'linear-gradient(180deg, transparent, rgba(21,128,61,0.3), transparent)',
+        animation: 'pulse 4s ease-in-out infinite 1s'
       }} />
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '4rem 2rem', width: '100%' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+      {/* Floating Tech Badges */}
+      {[
+        { icon: <Brain size={14} />, text: 'AI Powered', top: '25%', right: '8%', delay: '0s' },
+        { icon: <Shield size={14} />, text: 'Enterprise Security', top: '65%', left: '5%', delay: '1s' },
+        { icon: <Code2 size={14} />, text: 'Full Stack', bottom: '30%', right: '6%', delay: '2s' },
+      ].map((badge, i) => (
+        <div key={i} style={{
+          position: 'absolute',
+          top: badge.top, bottom: (badge as any).bottom,
+          left: badge.left, right: badge.right,
+          background: 'rgba(255,255,255,0.03)',
+          border: '1px solid rgba(21,128,61,0.3)',
+          backdropFilter: 'blur(12px)',
+          borderRadius: '999px',
+          padding: '8px 16px',
+          display: 'flex', alignItems: 'center', gap: '6px',
+          fontSize: '12px', fontWeight: 600, color: '#86efac',
+          animation: `float 4s ease-in-out infinite ${badge.delay}`,
+          zIndex: 2
+        } as React.CSSProperties}>
+          {badge.icon} {badge.text}
+        </div>
+      ))}
 
-          {/* LEFT COLUMN */}
-          <div style={{ animation: 'fadeUp 0.8s ease forwards' }}>
-            {/* Badge */}
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              background: '#dcfce7', border: '1px solid #86efac',
-              borderRadius: '999px', padding: '6px 16px',
-              fontSize: '13px', fontWeight: 600, color: '#15803D',
-              marginBottom: '1.5rem'
+      {/* Main Content */}
+      <div style={{
+        maxWidth: '1200px', margin: '0 auto',
+        padding: '8rem 2rem 4rem',
+        position: 'relative', zIndex: 3,
+        width: '100%'
+      }}>
+
+        {/* Top Badge */}
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: '10px',
+          background: 'rgba(21,128,61,0.1)',
+          border: '1px solid rgba(21,128,61,0.3)',
+          borderRadius: '999px', padding: '8px 20px',
+          marginBottom: '2.5rem',
+          animation: 'fadeUp 0.8s ease forwards'
+        }}>
+          <div style={{
+            width: '8px', height: '8px', borderRadius: '50%',
+            background: '#15803D',
+            boxShadow: '0 0 12px rgba(21,128,61,0.8)',
+            animation: 'pulse 2s infinite'
+          }} />
+          <span style={{ fontSize: '13px', fontWeight: 600, color: '#86efac', letterSpacing: '0.05em' }}>
+            NAIROBI'S PREMIER AI-DRIVEN TECHNOLOGY COMPANY
+          </span>
+        </div>
+
+        {/* Main Headline */}
+        <div style={{ maxWidth: '900px', marginBottom: '2rem', animation: 'fadeUp 0.8s 0.1s ease both' }}>
+          <h1 style={{
+            fontFamily: 'Playfair Display, serif',
+            fontSize: 'clamp(3rem, 7vw, 6rem)',
+            fontWeight: 800,
+            color: 'white',
+            lineHeight: 1.05,
+            marginBottom: '0',
+            letterSpacing: '-0.02em'
+          }}>
+            We Build AI Systems
+          </h1>
+          <h1 style={{
+            fontFamily: 'Playfair Display, serif',
+            fontSize: 'clamp(3rem, 7vw, 6rem)',
+            fontWeight: 800,
+            lineHeight: 1.05,
+            marginBottom: '0',
+            letterSpacing: '-0.02em',
+            background: 'linear-gradient(135deg, #86efac 0%, #15803D 50%, #86efac 100%)',
+            backgroundSize: '200% auto',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            animation: 'shimmer 4s linear infinite'
+          }}>
+            That Transform
+          </h1>
+          <h1 style={{
+            fontFamily: 'Playfair Display, serif',
+            fontSize: 'clamp(3rem, 7vw, 6rem)',
+            fontWeight: 800,
+            color: 'white',
+            lineHeight: 1.05,
+            letterSpacing: '-0.02em'
+          }}>
+            African Business.
+          </h1>
+        </div>
+
+        {/* Subheadline */}
+        <p style={{
+          color: '#6b8f6b',
+          fontSize: 'clamp(1rem, 2vw, 1.2rem)',
+          lineHeight: 1.8,
+          maxWidth: '580px',
+          marginBottom: '3rem',
+          animation: 'fadeUp 0.8s 0.2s ease both'
+        }}>
+          From intelligent WhatsApp automation to enterprise cybersecurity — 
+          TripleO delivers technology solutions that don't just work, 
+          they give you a competitive edge.
+        </p>
+
+        {/* Service Pills */}
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', gap: '10px',
+          marginBottom: '3rem',
+          animation: 'fadeUp 0.8s 0.3s ease both'
+        }}>
+          {[
+            { icon: <Brain size={14} />, label: 'AI Solutions', color: '#15803D' },
+            { icon: <Shield size={14} />, label: 'Cybersecurity', color: '#dc2626' },
+            { icon: <Code2 size={14} />, label: 'Web Development', color: '#0284c7' },
+            { icon: <Wifi size={14} />, label: 'IT Support', color: '#7c3aed' },
+          ].map(s => (
+            <div key={s.label} style={{
+              display: 'flex', alignItems: 'center', gap: '6px',
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '8px', padding: '8px 16px',
+              fontSize: '13px', fontWeight: 500, color: '#9CA3AF',
+              transition: 'all 0.2s', cursor: 'default'
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.borderColor = s.color
+              e.currentTarget.style.color = 'white'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
+              e.currentTarget.style.color = '#9CA3AF'
             }}>
-              <span style={{
-                width: '8px', height: '8px', borderRadius: '50%',
-                background: '#15803D', animation: 'pulse 2s infinite'
-              }}></span>
-              Nairobi's Premier IT Partner
+              <span style={{ color: s.color }}>{s.icon}</span>
+              {s.label}
             </div>
+          ))}
+        </div>
 
-            {/* Headline */}
-            <h1 style={{
-              fontFamily: 'Playfair Display, serif',
-              fontSize: 'clamp(2.5rem, 5vw, 3.8rem)',
-              fontWeight: 800, color: '#111827',
-              lineHeight: 1.15, marginBottom: '1.5rem'
-            }}>
-              We build AI systems that{' '}
-              <span style={{
-                color: '#15803D', position: 'relative',
-                display: 'inline-block'
-              }}>
-                automate
-                <span style={{
-                  position: 'absolute', bottom: '2px', left: 0, right: 0,
-                  height: '3px', background: 'linear-gradient(90deg, #15803D, #86efac)',
-                  borderRadius: '2px'
-                }}></span>
-              </span>{' '}
-              business across Africa.
-            </h1>
+        {/* CTA Buttons */}
+        <div style={{
+          display: 'flex', gap: '16px', flexWrap: 'wrap',
+          marginBottom: '5rem',
+          animation: 'fadeUp 0.8s 0.4s ease both'
+        }}>
+          <Link to="/signin" style={{
+            display: 'inline-flex', alignItems: 'center', gap: '10px',
+            background: 'linear-gradient(135deg, #15803D, #166534)',
+            color: 'white', padding: '16px 32px',
+            borderRadius: '12px', fontSize: '15px', fontWeight: 700,
+            textDecoration: 'none',
+            boxShadow: '0 0 40px rgba(21,128,61,0.4)',
+            transition: 'all 0.3s',
+            letterSpacing: '0.02em'
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.transform = 'translateY(-3px)'
+            e.currentTarget.style.boxShadow = '0 0 60px rgba(21,128,61,0.6)'
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.transform = 'translateY(0)'
+            e.currentTarget.style.boxShadow = '0 0 40px rgba(21,128,61,0.4)'
+          }}>
+            Access Client Portal <ArrowRight size={18} />
+          </Link>
+          <a href="#services" style={{
+            display: 'inline-flex', alignItems: 'center', gap: '10px',
+            background: 'transparent',
+            color: '#86efac',
+            border: '1px solid rgba(21,128,61,0.4)',
+            padding: '16px 32px', borderRadius: '12px',
+            fontSize: '15px', fontWeight: 600,
+            textDecoration: 'none',
+            transition: 'all 0.3s'
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = 'rgba(21,128,61,0.1)'
+            e.currentTarget.style.borderColor = '#15803D'
+            e.currentTarget.style.transform = 'translateY(-3px)'
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = 'transparent'
+            e.currentTarget.style.borderColor = 'rgba(21,128,61,0.4)'
+            e.currentTarget.style.transform = 'translateY(0)'
+          }}>
+            Explore Services
+          </a>
+        </div>
 
-            {/* Subheadline */}
-            <p style={{
-              color: '#4B5563', fontSize: '1.1rem', lineHeight: 1.7,
-              marginBottom: '2rem', maxWidth: '480px'
-            }}>
-              From WhatsApp AI bots to enterprise cybersecurity — 
-              TripleO delivers intelligent technology solutions 
-              for forward-thinking businesses.
-            </p>
-
-            {/* Service Pills */}
-            <div style={{
-              display: 'flex', flexWrap: 'wrap', gap: '8px',
-              marginBottom: '2.5rem'
-            }}>
-              {services.map(s => (
-                <div key={s.label} style={{
-                  display: 'flex', alignItems: 'center', gap: '6px',
-                  background: 'white', border: '1px solid #d1fae5',
-                  borderRadius: '8px', padding: '6px 14px',
-                  fontSize: '13px', fontWeight: 500, color: '#374151',
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.06)'
-                }}>
-                  <span style={{ color: '#15803D' }}>{s.icon}</span>
-                  {s.label}
-                </div>
-              ))}
-            </div>
-
-            {/* CTA Buttons */}
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '3rem' }}>
-              <Link to="/signin" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                background: 'linear-gradient(135deg, #15803D, #166534)',
-                color: 'white', padding: '14px 28px',
-                borderRadius: '10px', fontSize: '15px', fontWeight: 600,
-                textDecoration: 'none',
-                boxShadow: '0 4px 20px rgba(21,128,61,0.35)',
-                transition: 'all 0.2s'
-              }}
-              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-              onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
-                Client Portal <ArrowRight size={16} />
-              </Link>
-              <a href="#services" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                background: 'white', color: '#15803D',
-                border: '2px solid #15803D',
-                padding: '14px 28px', borderRadius: '10px',
-                fontSize: '15px', fontWeight: 600, textDecoration: 'none',
-                transition: 'all 0.2s'
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.background = '#f0fdf4'
-                e.currentTarget.style.transform = 'translateY(-2px)'
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.background = 'white'
-                e.currentTarget.style.transform = 'translateY(0)'
-              }}>
-                Explore Services
-              </a>
-            </div>
-
-            {/* Stats Row */}
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '1rem', paddingTop: '1.5rem',
-              borderTop: '1px solid #d1fae5'
-            }}>
-              {stats.map(s => (
-                <div key={s.label}>
-                  <div style={{
-                    fontFamily: 'Playfair Display, serif',
-                    fontSize: '1.6rem', fontWeight: 700, color: '#15803D'
-                  }}>{s.value}</div>
-                  <div style={{ fontSize: '11px', color: '#6B7280', fontWeight: 500 }}>
-                    {s.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN — Dashboard Card */}
-          <div style={{ position: 'relative', animation: 'fadeUp 0.8s 0.2s ease both' }}>
-            {/* Main Card */}
-            <div style={{
-              background: 'white', borderRadius: '20px',
-              padding: '2rem', boxShadow: '0 25px 60px rgba(0,0,0,0.12)',
-              border: '1px solid #f0fdf4'
-            }}>
-              {/* Card Header */}
-              <div style={{
-                display: 'flex', justifyContent: 'space-between',
-                alignItems: 'center', marginBottom: '1.5rem'
-              }}>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#6B7280', fontWeight: 500 }}>
-                    CLIENT PORTAL
-                  </div>
-                  <div style={{
-                    fontFamily: 'Playfair Display, serif',
-                    fontSize: '1.1rem', fontWeight: 700, color: '#111827'
-                  }}>Project Overview</div>
-                </div>
-                <div style={{
-                  background: '#dcfce7', color: '#15803D',
-                  borderRadius: '8px', padding: '6px 12px',
-                  fontSize: '12px', fontWeight: 600
-                }}>Live</div>
-              </div>
-
-              {/* Project Items */}
-              {[
-                { name: 'Security Audit', client: 'Acme Corp', status: 'In Progress', pct: 72, color: '#15803D' },
-                { name: 'AI Integration', client: 'TechStart KE', status: 'Review', pct: 90, color: '#0284c7' },
-                { name: 'Web Platform', client: 'RetailPro', status: 'Complete', pct: 100, color: '#7c3aed' },
-              ].map(p => (
-                <div key={p.name} style={{
-                  background: '#f9fafb', borderRadius: '12px',
-                  padding: '14px', marginBottom: '10px'
-                }}>
-                  <div style={{
-                    display: 'flex', justifyContent: 'space-between',
-                    marginBottom: '8px'
-                  }}>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#111827' }}>
-                        {p.name}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#6B7280' }}>{p.client}</div>
-                    </div>
-                    <span style={{
-                      fontSize: '11px', fontWeight: 600,
-                      color: p.pct === 100 ? '#15803D' : '#374151',
-                      background: p.pct === 100 ? '#dcfce7' : '#f3f4f6',
-                      padding: '3px 10px', borderRadius: '999px'
-                    }}>{p.status}</span>
-                  </div>
-                  <div style={{
-                    height: '6px', background: '#e5e7eb',
-                    borderRadius: '999px', overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: `${p.pct}%`, height: '100%',
-                      background: `linear-gradient(90deg, ${p.color}, ${p.color}99)`,
-                      borderRadius: '999px',
-                      transition: 'width 1s ease'
-                    }}></div>
-                  </div>
-                </div>
-              ))}
-
-              {/* Bottom metrics */}
-              <div style={{
-                display: 'grid', gridTemplateColumns: '1fr 1fr',
-                gap: '10px', marginTop: '1rem'
-              }}>
-                <div style={{
-                  background: '#f0fdf4', borderRadius: '12px',
-                  padding: '14px', textAlign: 'center'
-                }}>
-                  <div style={{
-                    fontSize: '1.4rem', fontWeight: 700, color: '#15803D',
-                    fontFamily: 'Playfair Display, serif'
-                  }}>12</div>
-                  <div style={{ fontSize: '11px', color: '#6B7280' }}>Active Clients</div>
-                </div>
-                <div style={{
-                  background: '#eff6ff', borderRadius: '12px',
-                  padding: '14px', textAlign: 'center'
-                }}>
-                  <div style={{
-                    fontSize: '1.4rem', fontWeight: 700, color: '#0284c7',
-                    fontFamily: 'Playfair Display, serif'
-                  }}>99.9%</div>
-                  <div style={{ fontSize: '11px', color: '#6B7280' }}>Uptime SLA</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Badge 1 */}
-            <div style={{
-              position: 'absolute', top: '-16px', right: '-16px',
-              background: 'white', borderRadius: '12px',
-              padding: '10px 16px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-              display: 'flex', alignItems: 'center', gap: '8px',
-              fontSize: '13px', fontWeight: 600, color: '#111827',
-              animation: 'float 3s ease-in-out infinite'
-            }}>
-              <Brain size={16} color="#15803D" />
-              AI Powered
-            </div>
-
-            {/* Floating Badge 2 */}
-            <div style={{
-              position: 'absolute', bottom: '-16px', left: '-16px',
-              background: 'white', borderRadius: '12px',
-              padding: '10px 16px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-              display: 'flex', alignItems: 'center', gap: '8px',
-              fontSize: '13px', fontWeight: 600, color: '#111827',
-              animation: 'float 3s ease-in-out infinite 1.5s'
-            }}>
-              <Shield size={16} color="#15803D" />
-              Enterprise Security
-            </div>
-          </div>
+        {/* Stats Row */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '2rem',
+          padding: '2.5rem',
+          background: 'rgba(255,255,255,0.02)',
+          border: '1px solid rgba(21,128,61,0.15)',
+          borderRadius: '20px',
+          backdropFilter: 'blur(10px)',
+          animation: 'fadeUp 0.8s 0.5s ease both'
+        }}>
+          {counters.map(c => (
+            <Counter key={c.label} {...c} />
+          ))}
         </div>
       </div>
 
+      {/* Scroll Indicator */}
+      <div style={{
+        position: 'absolute', bottom: '2rem', left: '50%',
+        transform: 'translateX(-50%)',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', gap: '6px',
+        color: '#4a7c59', fontSize: '11px',
+        letterSpacing: '0.15em', textTransform: 'uppercase',
+        animation: 'bounce 2s ease-in-out infinite',
+        zIndex: 3
+      }}>
+        <span>Scroll</span>
+        <ChevronDown size={16} />
+      </div>
+
       <style>{`
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(30px); }
-          to { opacity: 1; transform: translateY(0); }
+        @keyframes gridMove {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(60px); }
         }
         @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+        }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(40px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+          0% { background-position: 0% center; }
+          100% { background-position: 200% center; }
         }
         @keyframes pulse {
           0%, 100% { opacity: 1; }
-          50% { opacity: 0.4; }
+          50% { opacity: 0.3; }
         }
-        @media (max-width: 768px) {
-          section > div > div {
-            grid-template-columns: 1fr !important;
-          }
+        @keyframes bounce {
+          0%, 100% { transform: translateX(-50%) translateY(0); }
+          50% { transform: translateX(-50%) translateY(8px); }
         }
       `}</style>
     </section>
