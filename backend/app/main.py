@@ -6,7 +6,6 @@ from app.routes.leads import router as leads_router
 from app.routes.projects import router as projects_router
 from app.routes.services import router as services_router
 from app.models import user, lead, project, service
-import os
 
 Base.metadata.create_all(bind=engine)
 
@@ -16,12 +15,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS configuration for both development and production
-cors_origins = os.getenv('CORS_ORIGINS', 'http://localhost:5173').split(',')
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://tripleoconsultancy.vercel.app",
+        "https://tripleoitconsultancy.vercel.app",
         "https://triple0businessporfolio.vercel.app",
         "http://localhost:5173"
     ],
